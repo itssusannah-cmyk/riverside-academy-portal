@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riverside Academy · Live Timetable</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div id="login-screen" class="login-wrap">
+      <div class="card login-card">
+        <div class="crest">RA</div>
+        <h1>Riverside Academy</h1>
+        <p class="muted">Live timetable, class routines, and school notices. Sign in with your name or school ID. Accounts are already on the school roll — no password.</p>
+        <form id="login-form" class="form-grid">
+          <label for="login-input">Name or ID</label>
+          <input id="login-input" autocomplete="username" placeholder="e.g. Amina Hassan or S1001" required />
+          <p id="login-error" class="muted"></p>
+          <button class="primary" type="submit">Enter the portal</button>
+          <button class="ghost" type="button" id="sample-fill">Try a sample student (S1001)</button>
+        </form>
+        <p class="hint-list">
+          Students: <code>S1001</code>–<code>S1012</code> · Teachers: <code>T2001</code>–<code>T2010</code> · Office: <code>A3001</code>
+        </p>
+      </div>
+    </div>
+
+    <div id="app-screen" class="app hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="crest">RA</div>
+          <div>
+            <h1>Riverside Academy</h1>
+            <p>Autumn Term 2026 · <span data-tz></span></p>
+          </div>
+        </div>
+        <div class="clock-block">
+          <div class="time" data-live-time>—</div>
+          <div class="date" data-live-date></div>
+        </div>
+        <div class="top-actions">
+          <div class="user-chip">
+            <div>
+              <strong id="user-name"></strong>
+              <span id="user-meta"></span>
+            </div>
+          </div>
+          <button class="ghost" id="btn-logout" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="nav-side">
+          <button class="nav-btn active" data-view="today"><span>Today’s board</span><small>Live period + day list</small></button>
+          <button class="nav-btn" data-view="week"><span>Week routine</span><small>Classwise grid</small></button>
+          <button class="nav-btn" data-view="calendar"><span>School calendar</span><small>Terms, exams, closures</small></button>
+          <button class="nav-btn" data-view="announce"><span>Announcements</span><small>Pinned notices</small></button>
+          <button class="nav-btn" id="nav-directory" data-view="directory"><span>School roll</span><small>Pre-entered names &amp; IDs</small></button>
+          <div class="card footer-note">
+            <p class="muted">Clock and calendar follow this device’s local time. Open any past weekday to see that day’s timetable.</p>
+          </div>
+        </aside>
+
+        <main>
+          <section class="section show" data-view="today">
+            <div class="hero-live">
+              <div class="card now-card" id="now-card"></div>
+              <div class="card">
+                <h2>Choose a day</h2>
+                <p class="muted" id="class-help"></p>
+                <div class="date-nav">
+                  <button class="ghost" id="date-prev" type="button">← Prev</button>
+                  <button class="primary" id="date-today" type="button">Today</button>
+                  <button class="ghost" id="date-next" type="button">Next →</button>
+                  <input type="date" id="date-picker" />
+                </div>
+                <div class="class-pills" id="class-pills"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row">
+                <h2 id="day-heading">Today</h2>
+                <span class="muted">Bell times are local</span>
+              </div>
+              <div id="teacher-agenda"></div>
+              <div class="period-list" id="period-list"></div>
+            </div>
+          </section>
+
+          <section class="section" data-view="week">
+            <div class="card">
+              <h2>Classwise weekly routine</h2>
+              <p class="muted">Uses the week that contains the selected date. Weekends are omitted.</p>
+              <div class="class-pills" id="class-pills-week"></div>
+              <div class="week-grid" id="week-grid"></div>
+            </div>
+          </section>
+
+          <section class="section" data-view="calendar">
+            <div class="card">
+              <div class="row">
+                <h2 id="cal-label">Calendar</h2>
+                <div>
+                  <button class="ghost" id="cal-prev" type="button">←</button>
+                  <button class="ghost" id="cal-next" type="button">→</button>
+                </div>
+              </div>
+              <p class="muted">Click a day to open its timetable. Dots mark term dates, exams, and events.</p>
+              <div class="cal" id="cal-grid"></div>
+            </div>
+            <div class="card" style="margin-top: 14px">
+              <h2>This month</h2>
+              <div id="event-list"></div>
+            </div>
+          </section>
+
+          <section class="section" data-view="announce">
+            <div class="card hidden" id="ann-composer">
+              <h2>Post a notice</h2>
+              <form id="ann-form" class="form-grid">
+                <label>Title</label>
+                <input id="ann-title" required />
+                <label>Message</label>
+                <textarea id="ann-body" rows="3" required></textarea>
+                <label>Audience</label>
+                <select id="ann-audience">
+                  <option value="all">Whole school</option>
+                  <option value="7A">7A</option>
+                  <option value="7B">7B</option>
+                  <option value="8A">8A</option>
+                  <option value="8B">8B</option>
+                  <option value="9A">9A</option>
+                  <option value="9B">9B</option>
+                  <option value="10A">10A</option>
+                  <option value="10B">10B</option>
+                  <option value="11A">11A</option>
+                  <option value="11B">11B</option>
+                  <option value="12A">12A</option>
+                </select>
+                <label><input type="checkbox" id="ann-pin" /> Pin to the top</label>
+                <button class="primary" type="submit">Publish</button>
+              </form>
+            </div>
+            <div class="card" style="margin-top: 14px">
+              <h2>Noticeboard</h2>
+              <div id="ann-list"></div>
+            </div>
+          </section>
+
+          <section class="section" data-view="directory">
+            <div class="card">
+              <h2>Pre-entered directory</h2>
+              <p class="muted">Anyone on this list can sign in with their full name or ID. This is the school storage for the demo.</p>
+              <input id="dir-search" placeholder="Search name, ID, role, or class" />
+              <div id="dir-list" style="margin-top: 12px"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="notify-modal" class="modal-back hidden">
+      <div class="card modal">
+        <h2>Allow school notifications?</h2>
+        <p>Riverside Academy can send a browser alert when a new period starts and when a notice is posted. We only ask once unless you choose “later”.</p>
+        <div class="date-nav">
+          <button class="primary" id="notify-allow" type="button">Allow notifications</button>
+          <button class="ghost" id="notify-later" type="button">Later</button>
+          <button class="ghost" id="notify-never" type="button">No thanks</button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="./js/data.js"></script>
+    <script src="./js/store.js"></script>
+    <script src="./js/timetable.js"></script>
+    <script src="./js/notifications.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
